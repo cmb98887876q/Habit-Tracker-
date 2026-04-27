@@ -5,10 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Habit Pro: Premium Analytics</title>
     
-    <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
-    
-    <!-- Scripts -->
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -22,6 +19,7 @@
             --text-dim: #94a3b8;
             --accent-blue: #3b82f6;
             --accent-purple: #8b5cf6;
+            --today-bg: #eff6ff; /* Highlight color for today */
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -34,95 +32,69 @@
             display: flex; flex-direction: column; overflow: hidden;
         }
 
-        /* --- HEADER --- */
-        .header {
-            padding: 16px 20px;
-            background: var(--bg-card);
-            border-bottom: 1px solid var(--border);
-            z-index: 100;
-        }
-
+        .header { padding: 16px 20px; background: var(--bg-card); border-bottom: 1px solid var(--border); z-index: 100; }
         .hud-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
         
         .time-select {
             background: #f1f5f9; border: 1px solid var(--border); color: var(--text-main);
             padding: 8px 12px; border-radius: 12px; font-family: 'Rajdhani';
-            font-size: 18px; font-weight: 700; outline: none; cursor: pointer;
+            font-size: 18px; font-weight: 700; outline: none;
         }
 
         .settings-btn {
             background: #f1f5f9; border: 1px solid var(--border);
-            width: 44px; height: 44px; border-radius: 12px; color: var(--text-main); cursor: pointer;
-            display: flex; align-items: center; justify-content: center; font-size: 18px;
+            width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer;
         }
 
         .progress-container { height: 10px; background: #f1f5f9; border-radius: 20px; overflow: hidden; }
-        .progress-bar {
-            height: 100%; width: 0%;
-            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
-            transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        .stats-row { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; font-weight: 800; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.8px; }
+        .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple)); transition: 1s; }
+        .stats-row { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; font-weight: 800; color: var(--text-dim); }
 
-        /* --- GRID --- */
-        .grid-viewport { flex: 1; overflow: auto; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+        /* GRID */
+        .grid-viewport { flex: 1; overflow: auto; background: var(--bg-card); border-bottom: 1px solid var(--border); scroll-behavior: smooth; }
         table { border-collapse: separate; border-spacing: 0; width: 100%; }
         th {
             position: sticky; top: 0; z-index: 20; background: #f8fafc; color: var(--text-dim);
-            font-size: 11px; height: 35px; border-bottom: 1px solid var(--border); font-weight: 800;
+            font-size: 11px; height: 35px; border-bottom: 1px solid var(--border); font-weight: 800; min-width: 45px;
         }
         .habit-col {
             position: sticky; left: 0; z-index: 30; background: var(--bg-card); width: 130px; min-width: 130px;
             padding-left: 15px; text-align: left; font-size: 13px; font-weight: 600;
             border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
         }
-        td { height: 50px; min-width: 45px; text-align: center; border-bottom: 1px solid #f1f5f9; }
+        td { height: 50px; text-align: center; border-bottom: 1px solid #f1f5f9; }
 
-        /* --- CHECKBOX --- */
+        /* Today Highlight Style */
+        .today-col { background: var(--today-bg) !important; color: var(--accent-blue) !important; position: relative; }
+        .today-col::after { content: ''; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; background: var(--accent-blue); border-radius: 50%; }
+
         .check-box { 
             width: 26px; height: 26px; border: 2.5px solid #e2e8f0; border-radius: 8px; 
-            transition: 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); background: white; margin: auto;
+            transition: 0.2s; background: white; margin: auto;
         }
-        .active .check-box { 
-            border-color: var(--accent-blue); background: var(--accent-blue); 
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4); transform: scale(1.1);
-        }
-        .active .check-box::after {
-            content: '✓'; color: white; font-size: 16px; font-weight: 900;
-            display: flex; justify-content: center; align-items: center; height: 100%;
-        }
+        .active .check-box { border-color: var(--accent-blue); background: var(--accent-blue); box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4); }
+        .active .check-box::after { content: '✓'; color: white; font-size: 16px; display: flex; justify-content: center; align-items: center; height: 100%; }
         .is-future { opacity: 0.15; pointer-events: none; }
 
-        /* --- ENHANCED GRAPH --- */
-        .analytics-section {
-            background: white; padding: 15px 20px; height: 240px; border-top: 1px solid var(--border);
-        }
+        .analytics-section { background: white; padding: 15px 20px; height: 240px; border-top: 1px solid var(--border); }
         .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .chart-label { font-size: 12px; font-weight: 800; color: var(--text-main); text-transform: uppercase; letter-spacing: 0.5px; }
+        .chart-label { font-size: 12px; font-weight: 800; text-transform: uppercase; }
         
-        .badge-row { display: flex; gap: 10px; }
-        .badge { font-size: 10px; font-weight: 700; padding: 4px 8px; border-radius: 6px; background: #f1f5f9; color: var(--text-dim); }
-        .badge.highlight { background: #eff6ff; color: var(--accent-blue); }
-
-        /* --- FOOTER --- */
         .footer { padding: 12px 20px; background: white; border-top: 1px solid var(--border); display: flex; gap: 12px; }
-        .btn {
-            flex: 1; padding: 14px; background: #f1f5f9; border: 1px solid var(--border);
-            color: var(--text-main); font-weight: 700; font-size: 14px; border-radius: 14px;
-            cursor: pointer; transition: 0.2s;
-        }
+        .btn { flex: 1; padding: 14px; background: #f1f5f9; border: 1px solid var(--border); font-weight: 700; border-radius: 14px; cursor: pointer; }
         .btn-black { background: var(--text-main); color: white; border: none; }
 
-        /* MODALS */
         .modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px); z-index: 5000; display: none; align-items: center; justify-content: center; }
         .card { background: white; width: 90%; max-width: 400px; padding: 30px; border-radius: 28px; }
-        .input-light { width: 100%; background: #f1f5f9; border: 1px solid var(--border); padding: 14px; border-radius: 12px; margin-bottom: 12px; outline: none; font-size: 16px; font-family: inherit; }
-
+        .input-light { width: 100%; background: #f1f5f9; border: 1px solid var(--border); padding: 14px; border-radius: 12px; margin-bottom: 12px; outline: none; }
+        
+        #offlineToast { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); background: #ef4444; color: white; padding: 5px 15px; border-radius: 20px; font-size: 12px; z-index: 9999; display: none; }
     </style>
 </head>
 <body>
 
-    <!-- HUD -->
+    <div id="offlineToast">OFFLINE MODE</div>
+
     <div class="header">
         <div class="hud-top">
             <select id="monthSelect" class="time-select" onchange="jumpToMonth(this.value)"></select>
@@ -135,53 +107,47 @@
         </div>
     </div>
 
-    <!-- GRID -->
-    <div class="grid-viewport">
+    <div class="grid-viewport" id="gridScroll">
         <table>
             <thead><tr id="headRow"></tr></thead>
             <tbody id="bodyRow"></tbody>
         </table>
     </div>
 
-    <!-- ENHANCED GRAPH -->
     <div class="analytics-section">
         <div class="chart-header">
             <span class="chart-label">Consistency Trend</span>
             <div class="badge-row">
-                <div class="badge" id="bestDayBadge">BEST: --%</div>
-                <div class="badge highlight" id="avgBadge">AVG: --%</div>
+                <div class="badge" id="avgBadge">AVG: --%</div>
             </div>
         </div>
-        <div style="height: 160px; width: 100%;"><canvas id="habitChart"></canvas></div>
+        <div style="height: 160px;"><canvas id="habitChart"></canvas></div>
     </div>
 
-    <!-- FOOTER -->
     <div class="footer">
         <button class="btn" onclick="snapToday()">Today</button>
         <button class="btn" onclick="changeMonth(-1)">Prev</button>
         <button class="btn" onclick="changeMonth(1)">Next</button>
     </div>
 
-    <!-- SETTINGS -->
-    <div class="modal-bg" id="settingsModal">
+    <!-- Modals (Settings & Auth) -->
+    <div id="settingsModal" class="modal-bg">
         <div class="card">
-            <h2 style="margin-top:0;">Habit List</h2>
-            <div id="habitListContainer" style="max-height: 250px; overflow-y: auto; margin-bottom: 20px;"></div>
-            <button class="btn" style="width:100%;" onclick="addHabitField()">+ New Habit</button>
+            <h2>Habits</h2>
+            <div id="habitListContainer"></div>
+            <button class="btn" onclick="addHabitField()" style="width:100%; margin-top:10px;">+ Add</button>
             <div style="display:flex; gap:10px; margin-top:20px;">
-                <button class="btn" onclick="document.getElementById('settingsModal').style.display='none'">Close</button>
-                <button class="btn btn-black" onclick="saveSettings()">Apply</button>
+                <button class="btn" onclick="document.getElementById('settingsModal').style.display='none'">Cancel</button>
+                <button class="btn btn-black" onclick="saveSettings()">Save</button>
             </div>
         </div>
     </div>
 
-    <!-- AUTH (Last for Z-Index) -->
     <div id="authScreen" class="modal-bg" style="display:flex;">
         <div class="card" style="text-align:center;">
-            <h1 style="font-family:'Rajdhani'; font-size:36px; margin-bottom:10px; letter-spacing:1px;">HABIT PRO</h1>
-            <p style="color:var(--text-dim); margin-bottom:30px; font-weight:600;">Analytics Dashboard v2.0</p>
-            <input id="authCode" class="input-light" style="text-align:center;" placeholder="Enter Access Key">
-            <button onclick="login()" class="btn btn-black" style="width:100%;">Initialize</button>
+            <h1>HABIT PRO</h1>
+            <input id="authCode" class="input-light" placeholder="Access Key" style="text-align:center;">
+            <button onclick="login()" class="btn btn-black" style="width:100%;">Login</button>
         </div>
     </div>
 
@@ -190,20 +156,27 @@
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
-        let state = { uid: localStorage.getItem('hp_hist_uid'), date: new Date(), habits: ["Meditation", "Deep Work", "Reading"], checks: {} };
+        let state = { 
+            uid: localStorage.getItem('hp_hist_uid'), 
+            date: new Date(), 
+            habits: JSON.parse(localStorage.getItem('hp_habits')) || ["Meditation", "Reading"], 
+            checks: JSON.parse(localStorage.getItem('hp_checks')) || {} 
+        };
+        
         let habitChart = null;
 
         window.onload = () => {
             if(state.uid) { document.getElementById('authCode').value = state.uid; login(); }
             populateMonthDropdown();
             initChart();
+            renderGrid();
+            setTimeout(scrollToToday, 500); // Auto-scroll to today
         };
 
         function populateMonthDropdown() {
             const select = document.getElementById('monthSelect');
-            const now = new Date();
             for (let i = -6; i <= 6; i++) {
-                const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+                const d = new Date(new Date().getFullYear(), new Date().getMonth() + i, 1);
                 const opt = document.createElement('option');
                 opt.value = i;
                 opt.text = d.toLocaleString('default', { month: 'short', year: 'numeric' }).toUpperCase();
@@ -212,125 +185,129 @@
             }
         }
 
+        function scrollToToday() {
+            const todayElement = document.getElementById('today-col');
+            if (todayElement) {
+                todayElement.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+        }
+
         function login() {
-            const val = document.getElementById('authCode').value.trim();
-            if(!val) return;
-            state.uid = val.toLowerCase();
+            state.uid = document.getElementById('authCode').value.trim().toLowerCase();
+            if(!state.uid) return;
             localStorage.setItem('hp_hist_uid', state.uid);
             document.getElementById('authScreen').style.display = 'none';
+            
             db.ref(`habit_pro_hist/${state.uid}/config`).on('value', s => {
-                if(s.val() && s.val().habits) state.habits = s.val().habits;
-                updateView();
+                if(s.val()?.habits) {
+                    state.habits = s.val().habits;
+                    localStorage.setItem('hp_habits', JSON.stringify(state.habits));
+                    renderGrid();
+                }
             });
+            updateView();
         }
 
         function updateView() {
-            const y = state.date.getFullYear(); const m = state.date.getMonth()+1;
+            const y = state.date.getFullYear(), m = state.date.getMonth()+1;
             db.ref(`habit_pro_hist/${state.uid}/${y}/${m}`).on('value', s => {
-                state.checks = (s.val() && s.val().checks) ? s.val().checks : {};
+                state.checks = s.val()?.checks || {};
+                localStorage.setItem('hp_checks', JSON.stringify(state.checks));
                 renderGrid();
                 updateChart();
             });
         }
 
         function renderGrid() {
-            const days = new Date(state.date.getFullYear(), state.date.getMonth()+1, 0).getDate();
-            const h = document.getElementById('headRow'); const b = document.getElementById('bodyRow');
-            h.innerHTML = '<th class="habit-col">ARCHIVE</th>'; b.innerHTML = '';
-            for(let i=1; i<=days; i++) h.innerHTML += `<th>${i}</th>`;
+            const now = new Date();
+            const daysInMonth = new Date(state.date.getFullYear(), state.date.getMonth()+1, 0).getDate();
+            const hRow = document.getElementById('headRow');
+            const bRow = document.getElementById('bodyRow');
 
+            // Header
+            hRow.innerHTML = '<th class="habit-col">HABITS</th>';
+            for(let d=1; d<=daysInMonth; d++) {
+                const isToday = d === now.getDate() && state.date.getMonth() === now.getMonth() && state.date.getFullYear() === now.getFullYear();
+                hRow.innerHTML += `<th id="${isToday ? 'today-col' : ''}" class="${isToday ? 'today-col' : ''}">${d}</th>`;
+            }
+
+            // Rows
+            bRow.innerHTML = '';
             state.habits.forEach((habit, hIdx) => {
                 let row = `<tr><td class="habit-col">${habit}</td>`;
-                for(let d=1; d<=days; d++) {
+                for(let d=1; d<=daysInMonth; d++) {
                     const id = `h${hIdx}-d${d}`;
-                    const isFut = new Date(state.date.getFullYear(), state.date.getMonth(), d) > new Date();
-                    row += `<td class="${isFut?'is-future':''}">
+                    const isToday = d === now.getDate() && state.date.getMonth() === now.getMonth() && state.date.getFullYear() === now.getFullYear();
+                    const isFut = new Date(state.date.getFullYear(), state.date.getMonth(), d) > now;
+                    row += `<td class="${isToday ? 'today-col' : ''} ${isFut ? 'is-future' : ''}">
                         <div class="cell-wrapper ${state.checks[id]?'active':''}" onclick="toggle('${id}')"><div class="check-box"></div></div>
                     </td>`;
                 }
-                b.innerHTML += row + '</tr>';
+                bRow.innerHTML += row + '</tr>';
             });
         }
 
         function toggle(id) {
-            if(state.checks[id]) delete state.checks[id]; else state.checks[id] = 1;
-            const y = state.date.getFullYear(); const m = state.date.getMonth()+1;
+            state.checks[id] = state.checks[id] ? null : 1;
+            localStorage.setItem('hp_checks', JSON.stringify(state.checks));
+            renderGrid();
+            updateChart();
+            const y = state.date.getFullYear(), m = state.date.getMonth()+1;
             db.ref(`habit_pro_hist/${state.uid}/${y}/${m}`).update({ checks: state.checks });
         }
 
         function initChart() {
             const ctx = document.getElementById('habitChart').getContext('2d');
-            const gradient = ctx.createLinearGradient(0, 0, 0, 160);
-            gradient.addColorStop(0, 'rgba(59, 130, 246, 0.15)');
-            gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
-
             habitChart = new Chart(ctx, {
                 type: 'line',
-                data: { labels: [], datasets: [{ 
-                    data: [], borderColor: '#3b82f6', borderWidth: 3, 
-                    fill: true, backgroundColor: gradient,
-                    tension: 0.4, pointRadius: 0, pointHoverRadius: 6, pointHoverBackgroundColor: '#3b82f6',
-                    pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2
-                }]},
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { display: false }, tooltip: { enabled: true, callbacks: { label: (c) => `Score: ${c.raw}%` } } },
-                    scales: {
-                        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10, weight: 'bold' } } },
-                        y: { min: 0, max: 100, ticks: { stepSize: 25, color: '#94a3b8', callback: (v) => v+'%' }, grid: { borderDash: [5, 5], color: '#e2e8f0' } }
-                    }
-                }
+                data: { labels: [], datasets: [{ data: [], borderColor: '#3b82f6', tension: 0.4, fill: true, backgroundColor: 'rgba(59,130,246,0.1)' }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100 } } }
             });
         }
 
         function updateChart() {
             const days = new Date(state.date.getFullYear(), state.date.getMonth()+1, 0).getDate();
-            const labels = Array.from({length: days}, (_, i) => i + 1);
-            
-            let totalDone = 0;
-            let maxDaily = 0;
-
-            const scores = labels.map(d => {
+            const scores = Array.from({length: days}, (_, i) => {
+                const d = i + 1;
                 const done = state.habits.filter((_, hIdx) => state.checks[`h${hIdx}-d${d}`]).length;
-                const score = Math.round((done / state.habits.length) * 100);
-                totalDone += done;
-                if(score > maxDaily) maxDaily = score;
-                return score;
+                return Math.round((done / state.habits.length) * 100);
             });
-
-            // Update Progress Bar
-            const monthTotal = state.habits.length * days;
-            const avgScore = Math.round((totalDone / monthTotal) * 100) || 0;
-            document.getElementById('fill').style.width = avgScore + '%';
-            document.getElementById('pctText').innerText = avgScore + '% SCORE';
-            
-            // Update Badges
-            document.getElementById('avgBadge').innerText = `AVG: ${avgScore}%`;
-            document.getElementById('bestDayBadge').innerText = `BEST: ${maxDaily}%`;
-
-            habitChart.data.labels = labels;
+            const avg = Math.round(scores.reduce((a,b)=>a+b, 0) / days);
+            document.getElementById('fill').style.width = avg + '%';
+            document.getElementById('pctText').innerText = avg + '% SCORE';
+            document.getElementById('avgBadge').innerText = `AVG: ${avg}%`;
+            habitChart.data.labels = Array.from({length: days}, (_, i) => i + 1);
             habitChart.data.datasets[0].data = scores;
             habitChart.update();
         }
 
         function jumpToMonth(v) { state.date = new Date(new Date().getFullYear(), new Date().getMonth() + parseInt(v), 1); updateView(); }
         function changeMonth(d) { state.date.setMonth(state.date.getMonth() + d); updateView(); }
-        function snapToday() { state.date = new Date(); document.getElementById('monthSelect').value = "0"; updateView(); }
+        function snapToday() { 
+            state.date = new Date(); 
+            document.getElementById('monthSelect').value = "0"; 
+            updateView(); 
+            setTimeout(scrollToToday, 300);
+        }
 
         function openSettings() {
-            const c = document.getElementById('habitListContainer'); c.innerHTML = '';
-            state.habits.forEach((h, i) => { c.innerHTML += `<input class="input-light" value="${h}" id="hab-${i}">`; });
+            const container = document.getElementById('habitListContainer');
+            container.innerHTML = '';
+            state.habits.forEach((h, i) => {
+                container.innerHTML += `<input class="input-light" value="${h}" id="hab-${i}">`;
+            });
             document.getElementById('settingsModal').style.display = 'flex';
         }
 
         function addHabitField() { state.habits.push(""); openSettings(); }
         
         function saveSettings() {
-            const arr = [];
-            state.habits.forEach((_, i) => { const v = document.getElementById(`hab-${i}`).value; if(v) arr.push(v); });
-            db.ref(`habit_pro_hist/${state.uid}/config`).update({ habits: arr }).then(() => {
+            const newHabits = state.habits.map((_, i) => document.getElementById(`hab-${i}`).value).filter(v => v);
+            state.habits = newHabits;
+            localStorage.setItem('hp_habits', JSON.stringify(newHabits));
+            db.ref(`habit_pro_hist/${state.uid}/config`).update({ habits: newHabits }).then(() => {
                 document.getElementById('settingsModal').style.display = 'none';
-                location.reload(); 
+                renderGrid();
             });
         }
     </script>
